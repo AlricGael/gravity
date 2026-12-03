@@ -1,0 +1,19 @@
+{
+  "{id:category}Gravity": "Gravité",
+  "gravity": "Gravité et saut simples pour les sprites.",
+  "gravity.enable": "Donne de la gravité à un sprite : il tombe jusqu'à se poser sur un mur du décor ou sur le bas de l'écran.",
+  "gravity.enable|block": "donner la gravité à $sprite=variables_get(mySprite) force $strength",
+  "gravity.enable|param|sprite": "le sprite qui tombe",
+  "gravity.enable|param|strength": "accélération vers le bas, en pixels par seconde au carré, ex : 400",
+  "gravity.jump": "Fait sauter un sprite. Par défaut, il ne saute que depuis le sol ; utilise « régler le nombre de sauts » pour autoriser des sauts en l'air (double saut...).",
+  "gravity.jump|block": "faire sauter $sprite=variables_get(mySprite) de $height pixels",
+  "gravity.jump|param|sprite": "le sprite qui saute",
+  "gravity.jump|param|height": "hauteur du saut en pixels, ex : 40",
+  "gravity.setMaxJumps": "Règle combien de sauts un sprite peut enchaîner avant de retoucher le sol : 1 = saut depuis le sol seulement (par défaut), 2 = double saut, 3 = triple saut...",
+  "gravity.setMaxJumps|block": "régler le nombre de sauts de $sprite=variables_get(mySprite) à $count",
+  "gravity.setMaxJumps|param|sprite": "le sprite qui saute",
+  "gravity.setMaxJumps|param|count": "nombre total de sauts avant de retoucher le sol, ex : 2",
+  "gravity.isOnGround": "Vrai si le sprite est posé sur un mur du décor ou sur le bas de l'écran.",
+  "gravity.isOnGround|block": "$sprite=variables_get(mySprite) est au sol",
+  "gravity.isOnGround|param|sprite": "le sprite à tester"
+}

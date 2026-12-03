@@ -1,19 +1,21 @@
 {
-    "name": "Gravité",
-    "description": "",
+    "name": "gravity",
+    "version": "0.1.0",
+    "description": "Simple gravity and jumping for sprites - Gravité et saut simples pour les sprites",
+    "license": "MIT",
     "dependencies": {
         "device": "*"
     },
     "files": [
-        "main.blocks",
         "main.ts",
         "README.md",
         "assets.json",
-        "main.py"
+        "_locales/fr/gravity-strings.json"
     ],
     "testFiles": [
         "test.ts"
     ],
+    "public": true,
     "targetVersions": {
         "target": "4.1.32",
         "targetId": "arcade"
