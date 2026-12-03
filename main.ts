@@ -2,7 +2,7 @@
  * Simple gravity and jumping for sprites.
  */
 //% color="#E67E22" icon="" block="Gravity"
-//% groups='["Gravity", "Jump", "Walls", "Events"]'
+//% groups='["Gravity", "Jump", "Walls", "Animation", "Events"]'
 namespace gravity {
 
     // Per-sprite state, stored in sprite.data so that every sprite is independent.
@@ -15,6 +15,11 @@ namespace gravity {
     const MAX_FALL_KEY = "gravity_maxFall"
     const WALL_JUMP_KEY = "gravity_wallJump"
     const OWN_STAY_KEY = "gravity_stayInScreen"
+    const SOMERSAULT_KEY = "gravity_somersault"
+    const FLIP_START_KEY = "gravity_flipStart"
+    const FLIP_SPIN_KEY = "gravity_flipSpin"
+    const FLIP_BASE_KEY = "gravity_flipBase"
+    const FLIP_HAD_BOX_KEY = "gravity_flipHadBox"
 
     // A jump is still allowed this long (ms) after walking off a ledge.
     const COYOTE_TIME = 100
@@ -24,6 +29,8 @@ namespace gravity {
     const WALL_SLIDE_SPEED = 40
     // Sideways speed (px/s) given by a wall jump.
     const WALL_PUSH_SPEED = 80
+    // Duration (ms) of a somersault (one full turn).
+    const SOMERSAULT_TIME = 400
     // "Long ago" timestamp, used when a time was never set.
     const NEVER = -1000000
 
@@ -75,6 +82,43 @@ namespace gravity {
         return used
     }
 
+    function startSomersault(sprite: Sprite): void {
+        if (readNumber(sprite, FLIP_START_KEY, NEVER) == NEVER) {
+            // Remember the rotation before the somersault, to put it back afterwards.
+            sprite.data[FLIP_HAD_BOX_KEY] = sprite._rotatedBBox ? 1 : 0
+            sprite.data[FLIP_BASE_KEY] = sprite.rotationDegrees
+        }
+        // Turn forwards: clockwise when moving right, anticlockwise when moving left.
+        sprite.data[FLIP_SPIN_KEY] = (sprite.vx < 0 ? -1 : 1) * direction(sprite)
+        sprite.data[FLIP_START_KEY] = game.runtime()
+        track(sprite)
+    }
+
+    function endSomersault(sprite: Sprite): void {
+        sprite.data[FLIP_START_KEY] = NEVER
+        if (readNumber(sprite, FLIP_HAD_BOX_KEY, 0)) {
+            sprite.rotationDegrees = readNumber(sprite, FLIP_BASE_KEY, 0)
+        } else {
+            // The sprite was never rotated before: give it back its exact hitbox
+            // (a rotated sprite keeps a hitbox the size of the whole image).
+            sprite.rotationDegrees = 0
+            sprite._rotatedBBox = undefined
+            sprite.resetHitbox()
+        }
+    }
+
+    function animateSomersault(sprite: Sprite, now: number): void {
+        const start = readNumber(sprite, FLIP_START_KEY, NEVER)
+        if (start == NEVER) return
+        const progress = (now - start) / SOMERSAULT_TIME
+        if (progress >= 1) {
+            endSomersault(sprite)
+        } else {
+            sprite.rotationDegrees = readNumber(sprite, FLIP_BASE_KEY, 0)
+                + readNumber(sprite, FLIP_SPIN_KEY, 1) * 360 * progress
+        }
+    }
+
     function launch(sprite: Sprite, height: number): void {
         // Speed needed to reach exactly this height: v = sqrt(2 * g * h)
         sprite.vy = -direction(sprite) * Math.sqrt(2 * Math.abs(sprite.ay) * height)
@@ -91,6 +135,7 @@ namespace gravity {
                 trackedSprites.removeAt(i)
                 continue
             }
+            animateSomersault(s, now)
             if (s.ay == 0) continue
             // A tilemap was loaded after "give gravity": let the camera scroll freely.
             if (tilemap && readNumber(s, OWN_STAY_KEY, 0)) {
@@ -105,6 +150,8 @@ namespace gravity {
                 s.data[GROUND_TIME_KEY] = now
                 if (!readNumber(s, GROUNDED_KEY, 0)) {
                     s.data[GROUNDED_KEY] = 1
+                    // Land on the feet.
+                    if (readNumber(s, FLIP_START_KEY, NEVER) != NEVER) endSomersault(s)
                     for (const handler of landHandlers) handler(s)
                 }
                 // Jump pressed just before landing.
@@ -245,6 +292,7 @@ namespace gravity {
                 // Wall jump: push away from the wall; the air jumps are available again.
                 sprite.data[JUMPS_USED_KEY] = 1
                 sprite.vx = -side * WALL_PUSH_SPEED
+                if (readNumber(sprite, SOMERSAULT_KEY, 0)) startSomersault(sprite)
                 launch(sprite, height)
                 return
             }
@@ -252,6 +300,8 @@ namespace gravity {
         const used = jumpsUsed(sprite)
         if (used < readNumber(sprite, MAX_JUMPS_KEY, 1)) {
             sprite.data[JUMPS_USED_KEY] = used + 1
+            // Mid-air jump (double jump...): somersault if it is turned on.
+            if (used >= 1 && readNumber(sprite, SOMERSAULT_KEY, 0)) startSomersault(sprite)
             launch(sprite, height)
         } else {
             // No jump left: remember it, it will start on landing if it comes soon.
@@ -322,6 +372,37 @@ namespace gravity {
         if (!sprite) return
         sprite.data[WALL_JUMP_KEY] = enabled ? 1 : 0
         track(sprite)
+    }
+
+    /**
+     * Make a sprite do a somersault (one full turn on itself) on each mid-air jump
+     * (double jump, triple jump...) and each wall jump.
+     * @param sprite the sprite that jumps
+     * @param enabled true to turn somersaults on, eg: true
+     */
+    //% blockId=gravity_set_somersault
+    //% block="set somersault of $sprite=variables_get(mySprite) $enabled=toggleOnOff"
+    //% enabled.defl=true
+    //% group="Animation" weight=75
+    //% help=github:AlricGael/gravity/docs/set-somersault
+    export function setSomersault(sprite: Sprite, enabled: boolean = true): void {
+        if (!sprite) return
+        sprite.data[SOMERSAULT_KEY] = enabled ? 1 : 0
+        track(sprite)
+    }
+
+    /**
+     * Make a sprite do a somersault right now: one full turn on itself in 0.4 second.
+     * It stops if the sprite lands, so that it always lands on its feet.
+     * @param sprite the sprite that turns
+     */
+    //% blockId=gravity_somersault
+    //% block="make $sprite=variables_get(mySprite) do a somersault"
+    //% group="Animation" weight=74
+    //% help=github:AlricGael/gravity/docs/somersault
+    export function somersault(sprite: Sprite): void {
+        if (!sprite) return
+        startSomersault(sprite)
     }
 
     /**

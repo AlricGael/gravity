@@ -1,7 +1,7 @@
 # Gravity
 
 Simple gravity and jumping for sprites in MakeCode Arcade: double jump, wall jump,
-short/long jumps, flipped gravity, landing and jumping events.
+short/long jumps, somersaults, flipped gravity, landing and jumping events.
 *Gravité et saut simples pour les sprites dans MakeCode Arcade (blocs traduits en français).*
 
 ## Use as an extension
@@ -130,6 +130,26 @@ When the sprite touches a wall in mid-air (press towards the wall), it slides do
 and can jump off the wall. A wall jump pushes the sprite away from the wall and gives back its air jumps.
 Without a tilemap, the screen edges are the walls.
 
+### Animation
+
+#### Set somersault
+
+```sig
+gravity.setSomersault(mySprite, true)
+```
+
+The sprite does a somersault (one full turn on itself) on each mid-air jump (double jump, triple jump...)
+and each wall jump. It turns forwards: clockwise when moving right, anticlockwise when moving left.
+
+#### Do a somersault
+
+```sig
+gravity.somersault(mySprite)
+```
+
+The sprite does a somersault right now, in 0.4 second. The somersault stops when the sprite lands,
+so it always lands on its feet.
+
 ### Events
 
 #### On land
@@ -161,6 +181,7 @@ controller.moveSprite(mySprite, 80, 0)
 gravity.enable(mySprite, 400)
 gravity.setMaxJumps(mySprite, 2)
 gravity.setWallJump(mySprite, true)
+gravity.setSomersault(mySprite, true)
 controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
     gravity.jump(mySprite, 40)
 })
@@ -186,6 +207,8 @@ gravity.onLand(function (sprite) {
 | `régler le nombre de sauts de monSprite à 2` | autorise un double saut (3 = triple saut...) ; le compteur repart à zéro à l'atterrissage |
 | `sauts restants de monSprite` | nombre de sauts encore possibles avant d'atterrir |
 | `saut contre les murs de monSprite activé` | glisse lentement le long des murs et peut sauter en s'appuyant dessus |
+| `salto de monSprite activé` | fait un salto à chaque saut en l'air et contre un mur |
+| `faire faire un salto à monSprite` | fait un salto tout de suite (0,4 s) |
 | `quand sprite atterrit` | exécute du code à chaque atterrissage |
 | `quand sprite saute` | exécute du code à chaque saut |
 

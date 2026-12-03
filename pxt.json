@@ -1,6 +1,6 @@
 {
     "name": "gravity",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "description": "Simple gravity and jumping for sprites - Gravité et saut simples pour les sprites",
     "license": "MIT",
     "dependencies": {
