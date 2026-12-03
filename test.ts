@@ -1,7 +1,7 @@
 // Test file: only runs inside the extension project, never in games that import it.
 // Two sprites with different settings show that each sprite is independent.
 
-// Player 1 (yellow): double jump, wall jump, short/long jump, max fall speed.
+// Player 1 (yellow): double jump with somersault, wall jump, short/long jump, max fall speed.
 let mySprite = sprites.create(img`
     . . 5 5 5 5 . .
     . 5 5 5 5 5 5 .
@@ -17,6 +17,7 @@ controller.moveSprite(mySprite, 80, 0)
 gravity.enable(mySprite, 400)
 gravity.setMaxJumps(mySprite, 2)
 gravity.setWallJump(mySprite, true)
+gravity.setSomersault(mySprite, true)
 gravity.setMaxFallSpeed(mySprite, 200)
 
 controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
@@ -45,6 +46,8 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
 })
 controller.down.onEvent(ControllerButtonEvent.Pressed, function () {
     gravity.flipGravity(otherSprite)
+    // Manual somersault while its gravity flips.
+    gravity.somersault(otherSprite)
 })
 
 // Events and reporters.
